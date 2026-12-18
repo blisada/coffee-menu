@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Меню кофейни</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f6f2ed);
+      --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #2c221e);
+      --hint: var(--tg-theme-hint-color, #7a6a62);
+      --btn: var(--tg-theme-button-color, #6f4e37);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(111, 78, 55, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 100px;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--hint);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #e9dfd5;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(44, 34, 30, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: var(--hint);
+      line-height: 1.3;
+      margin-bottom: 10px;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .price {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .add-btn {
+      background: var(--btn);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 2px 4px;
+    }
+
+    .qty-ctrl button {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 7px;
+      background: var(--btn);
+      color: var(--btn-text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-ctrl span {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      transform: translateY(110%);
+      transition: transform 0.2s ease;
+    }
+
+    .bottom-bar.visible {
+      transform: translateY(0);
+    }
+
+    .total-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .total-label {
+      font-size: 11px;
+      color: var(--hint);
+    }
+
+    .total-sum {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .submit-btn {
+      flex: 1;
+      max-width: 210px;
+      background: var(--btn);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☕ Меню кофейни</h1>
+    <p>Выберите позиции — заказ отправится прямо в бот</p>
+  </header>
+
+  <main class="grid" id="menu-grid"></main>
+
+  <div class="bottom-bar" id="bottom-bar">
+    <div class="total-info">
+      <span class="total-label" id="total-count">0 поз.</span>
+      <span class="total-sum" id="total-sum">0 AMD</span>
+    </div>
+    <button class="submit-btn" id="submit-btn">Отправить заказ</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Если ваши файлы имеют другое расширение (например .png или .webp), поменяйте его здесь
+    const ITEMS = [
+      {
+        id: "espresso",
+        name: "Эспрессо",
+        price: 900,
+        badge: "Классика",
+        desc: "Плотная крема и насыщенный вкус",
+        image: "./Эспрессо.jpeg"
+      },
+      {
+        id: "cappuccino",
+        name: "Капучино",
+        price: 1400,
+        badge: "Хит",
+        desc: "Нежная молочная пенка и латте-арт",
+        image: "./Капучино.jpeg"
+      },
+      {
+        id: "raf_vanilla",
+        name: "Раф ванильный",
+        price: 1700,
+        badge: "Хит",
+        desc: "Сливки, эспрессо и натуральная ваниль",
+        image: "./Раф ванильный.jpeg"
+      },
+      {
+        id: "almond_croissant",
+        name: "Круассан с миндалем",
+        price: 1300,
+        badge: "Выпечка",
+        desc: "Хрустящее тесто и лепестки миндаля",
+        image: "./Круассан с миндалем.jpeg"
+      }
+    ];
+
+    const cart = {};
+    const grid = document.getElementById("menu-grid");
+    const bottomBar = document.getElementById("bottom-bar");
+    const totalCountEl = document.getElementById("total-count");
+    const totalSumEl = document.getElementById("total-sum");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function formatPrice(val) {
+      return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " AMD";
+    }
+
+    function updateCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = next;
+      }
+      render();
+    }
+
+    function getCartSummary() {
+      let count = 0;
+      let total = 0;
+      const items = [];
+      for (const item of ITEMS) {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          count += qty;
+          total += qty * item.price;
+          items.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: qty
+          });
+        }
+      }
+      return { count, total, items };
+    }
+
+    function render() {
+      grid.innerHTML = "";
+      for (const item of ITEMS) {
+        const qty = cart[item.id] || 0;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <img src="${encodeURI(item.image)}" alt="${item.name}" loading="lazy" />
+            <span class="badge">${item.badge}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.name}</div>
+            <div class="card-desc">${item.desc}</div>
+            <div class="card-footer">
+              <span class="price">${formatPrice(item.price)}</span>
+              ${
+                qty === 0
+                  ? `<button class="add-btn" data-id="${item.id}" data-delta="1">Добавить</button>`
+                  : `<div class="qty-ctrl">
+                      <button data-id="${item.id}" data-delta="-1">−</button>
+                      <span>${qty}</span>
+                      <button data-id="${item.id}" data-delta="1">+</button>
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      grid.querySelectorAll("button[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          updateCart(btn.dataset.id, Number(btn.dataset.delta));
+        });
+      });
+
+      const summary = getCartSummary();
+      totalCountEl.textContent = `${summary.count} поз.`;
+      totalSumEl.textContent = formatPrice(summary.total);
+      bottomBar.classList.toggle("visible", summary.count > 0);
+    }
+
+    submitBtn.addEventListener("click", () => {
+      const summary = getCartSummary();
+      if (summary.count === 0) return;
+
+      const payload = JSON.stringify({
+        type: "menu_order",
+        items: summary.items,
+        total: summary.total
+      });
+
+      if (tg) {
+        tg.sendData(payload);
+        tg.close();
+      } else {
+        alert("Данные для отправки в бот:\n" + payload);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
